@@ -1,0 +1,83 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="xterm.css">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #1F1E1D; }
+  #t { position: absolute; inset: 8px 0 0 10px; }
+  .xterm-viewport::-webkit-scrollbar { width: 10px; }
+  .xterm-viewport::-webkit-scrollbar-thumb { background: #6b6a65; border-radius: 5px; }
+</style>
+</head>
+<body>
+<div id="t"></div>
+<script src="xterm.js"></script>
+<script src="addon-fit.js"></script>
+<script>
+const THEMES = {
+  dark: {
+    background: '#1F1E1D', foreground: '#E8E6DC', cursor: '#D97757', cursorAccent: '#1F1E1D',
+    selectionBackground: 'rgba(217,119,87,0.35)',
+    black: '#3D3D3A', red: '#E5736B', green: '#8DC17A', yellow: '#E0B45A', blue: '#7AA2D8', magenta: '#C68BC6', cyan: '#6FC1C1', white: '#E8E6DC',
+    brightBlack: '#6B6A65', brightRed: '#F08A82', brightGreen: '#A3D391', brightYellow: '#EBC672', brightBlue: '#93B6E4', brightMagenta: '#D8A3D8', brightCyan: '#8AD3D3', brightWhite: '#FAF9F5'
+  },
+  light: {
+    background: '#FAF9F5', foreground: '#141413', cursor: '#C6613F', cursorAccent: '#FAF9F5',
+    selectionBackground: 'rgba(217,119,87,0.30)',
+    black: '#141413', red: '#B53333', green: '#3F7A3A', yellow: '#8A6A00', blue: '#2F5D9E', magenta: '#8B4A8B', cyan: '#1F7A7A', white: '#5E5D59',
+    brightBlack: '#6B6A65', brightRed: '#C94A4A', brightGreen: '#4F8F49', brightYellow: '#A07D10', brightBlue: '#4474B8', brightMagenta: '#A15EA1', brightCyan: '#2F9090', brightWhite: '#141413'
+  }
+};
+const host = window.chrome.webview;
+const el = document.getElementById('t');
+const term = new Terminal({
+  fontFamily: '"Cascadia Mono", "Cascadia Code", Consolas, monospace',
+  fontSize: 14, cursorBlink: true, scrollback: 10000, allowProposedApi: true,
+  theme: THEMES.dark
+});
+const fit = new FitAddon.FitAddon();
+term.loadAddon(fit);
+term.open(el);
+
+let last = '';
+function doFit() {
+  try {
+    fit.fit();
+    const m = 'r' + term.cols + ',' + term.rows;
+    if (m !== last) { last = m; host.postMessage(m); }
+  } catch (e) {}
+}
+let timer = null;
+new ResizeObserver(() => { clearTimeout(timer); timer = setTimeout(doFit, 60); }).observe(el);
+
+term.onData(d => host.postMessage('i' + d));
+term.attachCustomKeyEventHandler(ev => {
+  if (ev.type === 'keydown' && ev.ctrlKey && !ev.shiftKey && ev.key.toLowerCase() === 'c' && term.hasSelection()) {
+    navigator.clipboard.writeText(term.getSelection()).catch(() => {});
+    term.clearSelection();
+    return false;
+  }
+  return true;
+});
+
+host.addEventListener('message', e => {
+  const m = String(e.data), k = m[0], v = m.slice(1);
+  if (k === 'o') term.write(v);
+  else if (k === 't') {
+    term.options.theme = THEMES[v] || THEMES.dark;
+    document.body.style.background = (THEMES[v] || THEMES.dark).background;
+  }
+  else if (k === 'x') term.write('\r\n\x1b[90m[' + v + ']\x1b[0m\r\n');
+  else if (k === 'f') term.focus();
+  else if (k === 'd') {
+    const b = term.buffer.active, lines = [];
+    for (let i = 0; i < b.length; i++) lines.push(b.getLine(i).translateToString(true));
+    host.postMessage('D' + lines.join('\n'));
+  }
+});
+
+setTimeout(doFit, 50);
+</script>
+</body>
+</html>
