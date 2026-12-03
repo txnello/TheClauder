@@ -33,7 +33,7 @@ const host = window.chrome.webview;
 const el = document.getElementById('t');
 const term = new Terminal({
   fontFamily: '"Cascadia Mono", "Cascadia Code", Consolas, monospace',
-  fontSize: 14, cursorBlink: true, scrollback: 10000, allowProposedApi: true,
+  fontSize: 14, cursorBlink: true, cursorStyle: 'bar', cursorWidth: 2, scrollback: 10000, allowProposedApi: true,
   theme: THEMES.dark
 });
 const fit = new FitAddon.FitAddon();
@@ -51,8 +51,33 @@ function doFit() {
 let timer = null;
 new ResizeObserver(() => { clearTimeout(timer); timer = setTimeout(doFit, 60); }).observe(el);
 
-term.onData(d => host.postMessage('i' + d));
+// Typing/pasting/deleting: the selection is only visual (the text lives in the app's input line),
+// so drop it to avoid the impression that it will be replaced.
+term.onData(d => { if (term.hasSelection()) term.clearSelection(); host.postMessage('i' + d); });
+
+// OSC 52 (clipboard write requested by the app, e.g. Claude Code's copy): "52;<targets>;<base64>".
+// xterm.js ignores it by default, so forward the text to the host which sets the Windows clipboard.
+term.parser.registerOscHandler(52, data => {
+  const i = data.indexOf(';');
+  const b64 = i >= 0 ? data.slice(i + 1) : '';
+  if (!b64 || b64 === '?') return true;   // empty or clipboard read query: ignore
+  try {
+    const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+    host.postMessage('C' + new TextDecoder().decode(bytes));
+  } catch (e) {}
+  return true;
+});
+
+// Right click: only suppress the native menu. Copy/paste on right click is handled by the app
+// itself (Claude Code reads the mouse), so we must not paste here or it would happen twice.
+el.addEventListener('contextmenu', ev => { ev.preventDefault(); ev.stopPropagation(); }, true);
+
 term.attachCustomKeyEventHandler(ev => {
+  // Shift+Enter: newline in the prompt (ESC+CR, same as Alt+Enter) instead of submit
+  if (ev.key === 'Enter' && ev.shiftKey && !ev.ctrlKey && !ev.altKey) {
+    if (ev.type === 'keydown') host.postMessage('i\x1b\r');
+    return false;
+  }
   if (ev.type === 'keydown' && ev.ctrlKey && !ev.shiftKey && ev.key.toLowerCase() === 'c' && term.hasSelection()) {
     navigator.clipboard.writeText(term.getSelection()).catch(() => {});
     term.clearSelection();

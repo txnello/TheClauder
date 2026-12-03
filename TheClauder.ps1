@@ -766,7 +766,7 @@ $MainXaml = @'
     <Border Grid.Row="2" Background="{DynamicResource PanelBrush}" Padding="10,6">
       <TextBlock HorizontalAlignment="Center" FontSize="11" Foreground="{DynamicResource SubBrush}">
         <Hyperlink x:Name="DonateLink" NavigateUri="https://ko-fi.com/txnello" Foreground="{DynamicResource AccentBrush}">Make a donation</Hyperlink>
-        <Run Text=" | v1.0.0 | "/>
+        <Run Text=" | v1.0.1 | "/>
         <Hyperlink x:Name="AuthorLink" NavigateUri="https://txnello.com" Foreground="{DynamicResource AccentBrush}">Manuel Tonello</Hyperlink>
       </TextBlock>
     </Border>
@@ -1258,6 +1258,7 @@ function Receive-TermMessage($core, [string]$msg) {
             if (-not $tab.Pty) { Start-TabProcess $tab $c $r } else { $tab.Pty.Resize($c, $r) }
         }
         'D' { $script:DumpText = $msg.Substring(1) }
+        'C' { try { [Windows.Clipboard]::SetText($msg.Substring(1)) } catch {} }
     }
 }
 
@@ -1310,6 +1311,7 @@ function New-TermTab([string]$title, [string]$workDir, [string]$claudeArgs, [str
         }
         $core = $s.CoreWebView2
         $core.SetVirtualHostNameToFolderMapping('thecl.local', $script:AssetsDir, [Microsoft.Web.WebView2.Core.CoreWebView2HostResourceAccessKind]::Allow)
+        $core.Settings.AreDefaultContextMenusEnabled = $false
         $core.add_WebMessageReceived({ param($cs, $ce) Receive-TermMessage $cs $ce.TryGetWebMessageAsString() })
         $core.Navigate('https://thecl.local/terminal.html')
     })
