@@ -1,6 +1,6 @@
 # TheClauder
 
-**TheClauder 1.0.0** is a Windows desktop companion for Claude Code. It brings
+**TheClauder 1.0.1** is a Windows desktop companion for Claude Code. It brings
 working-folder shortcuts, chat history, multiple terminal tabs, and `CLAUDE.md`
 management together in one WPF application.
 
