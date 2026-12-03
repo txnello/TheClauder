@@ -1,22 +1,31 @@
-# Per-user application settings
-/settings.json
-/datalocation.json
-/paths.json
-*.lnk
+# Dependencies and build output
+node_modules/
+dist/
+out/
 
-# User-created CLAUDE.md library files
+# Per-user application data (never commit: it holds your working-folder paths)
+settings.json
+datalocation.json
+paths.json
+
+# User-created CLAUDE.md library files (the app keeps them in its data folder, not here)
 /claudemd/*.md
 
-# Local environment and IDE settings
+# Logs, temporary and local environment files
+*.log
+npm-debug.log*
+*.tmp
+*.bak
 .env
 .env.*
 !.env.example
+
+# Editors and IDEs
 .vscode/
 .idea/
 
-# Windows and temporary files
+# Operating system files
+.DS_Store
 Thumbs.db
 Desktop.ini
-*.bak
-*.tmp
-*.log
+*.lnk

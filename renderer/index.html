@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; script-src 'self'">
+<title>TheClauder</title>
+<link rel="stylesheet" href="vendor/xterm.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-theme="dark">
+<div id="app">
+
+  <!-- Header -->
+  <header id="top">
+    <div class="brand">
+      <span class="brand-the">The</span><span class="brand-name">Clauder</span>
+      <span id="txtSubtitle" class="brand-sub"></span>
+    </div>
+    <div class="top-right">
+      <button id="btnData" class="btn" style="padding:5px 10px;font-size:12px;"></button>
+      <button id="btnLang" class="btn" style="padding:5px 10px;font-size:12px;font-weight:600;">EN</button>
+      <button id="btnTheme" class="btn btn-theme"></button>
+    </div>
+  </header>
+
+  <!-- Body -->
+  <main id="main">
+    <aside id="side">
+      <div id="lblPaths" class="section-label"></div>
+      <div class="list-wrap">
+        <div id="pathList" class="list" tabindex="0"></div>
+        <div id="pathEmpty" class="empty"></div>
+      </div>
+      <div class="btn-row cols-4">
+        <button id="btnAdd" class="btn btn-accent small"></button>
+        <button id="btnEdit" class="btn small"></button>
+        <button id="btnDel" class="btn btn-danger small"></button>
+        <button id="btnMd" class="btn btn-accent small">CLAUDE.md</button>
+      </div>
+
+      <div class="chats-head">
+        <div id="lblChats" class="section-label nomargin"></div>
+        <div id="chatTitle" class="chats-title"></div>
+      </div>
+      <div class="list-wrap">
+        <div id="chatList" class="list" tabindex="0"></div>
+        <div id="chatEmpty" class="empty"></div>
+      </div>
+      <div class="btn-row cols-5">
+        <button id="btnNew" class="btn btn-accent small"></button>
+        <button id="btnResume" class="btn small"></button>
+        <button id="btnRename" class="btn small"></button>
+        <button id="btnDelChat" class="btn btn-danger small"></button>
+        <button id="btnRefresh" class="btn small"></button>
+      </div>
+    </aside>
+
+    <div id="splitter"></div>
+
+    <section id="termArea">
+      <div id="tabScroll"><div id="tabStrip"></div></div>
+      <div id="termHost"><div id="termEmpty"></div></div>
+    </section>
+  </main>
+
+  <footer id="foot">
+    <a id="donateLink" href="https://ko-fi.com/txnello">Make a donation</a>
+    <span id="verText"> | v1.0.2 | </span>
+    <a id="authorLink" href="https://txnello.com">Manuel Tonello</a>
+  </footer>
+</div>
+
+<div id="modalRoot"></div>
+
+<script src="vendor/xterm.js"></script>
+<script src="vendor/addon-fit.js"></script>
+<script src="i18n.js"></script>
+<script src="ui.js"></script>
+<script src="md.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

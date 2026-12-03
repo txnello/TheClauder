@@ -1,0 +1,22 @@
+# Per-user application settings
+/settings.json
+/datalocation.json
+/paths.json
+*.lnk
+
+# User-created CLAUDE.md library files
+/claudemd/*.md
+
+# Local environment and IDE settings
+.env
+.env.*
+!.env.example
+.vscode/
+.idea/
+
+# Windows and temporary files
+Thumbs.db
+Desktop.ini
+*.bak
+*.tmp
+*.log

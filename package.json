@@ -1,0 +1,50 @@
+{
+  "name": "theclauder",
+  "productName": "TheClauder",
+  "version": "1.0.2",
+  "description": "TheClauder - your command deck for Claude Code (Windows, macOS, Linux)",
+  "author": "Manuel Tonello",
+  "homepage": "https://txnello.com",
+  "license": "SEE LICENSE IN LICENSE",
+  "keywords": ["claude", "claude-code", "terminal", "electron", "claude-md"],
+  "main": "main.js",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "electron .",
+    "selftest": "electron . --selftest",
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win",
+    "dist:mac": "electron-builder --mac",
+    "dist:linux": "electron-builder --linux"
+  },
+  "dependencies": {
+    "@lydell/node-pty": "^1.2.0-beta.18"
+  },
+  "devDependencies": {
+    "electron": "^45.6.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "com.txnello.theclauder",
+    "productName": "TheClauder",
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*",
+      "claudemd/blocks/**/*",
+      "TheClauder-logo.png",
+      "TheClauder-logo.ico",
+      "LICENSE"
+    ],
+    "asarUnpack": [
+      "node_modules/@lydell/**"
+    ],
+    "directories": { "output": "dist" },
+    "win": { "icon": "TheClauder-logo.ico", "target": ["nsis", "portable"] },
+    "mac": { "icon": "TheClauder-logo.png", "category": "public.app-category.developer-tools", "target": ["dmg", "zip"] },
+    "linux": { "icon": "TheClauder-logo.png", "category": "Development", "target": ["AppImage", "deb"] }
+  }
+}
