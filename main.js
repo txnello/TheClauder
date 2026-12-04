@@ -166,15 +166,20 @@ async function readChat(file, stat) {
           try {
             let c = JSON.parse(line).message.content;
             if (typeof c !== 'string') c = (Array.isArray(c) ? c : []).filter((x) => x && x.type === 'text').map((x) => x.text).join(' ');
-            c = String(c).replace(/\s+/g, ' ').trim();
-            if (c && !c.startsWith('<')) first = c;
+            // Pasted text is stored as <pasted_content id="..">text</pasted_content>: keep the text
+            c = String(c).replace(/<\/?pasted_content[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+            // Skip system-generated entries (slash commands, hooks, reminders, IDE context)
+            if (c && !/^<(command-|local-command|system-reminder|user-prompt-submit-hook|ide_)/.test(c)) first = c;
           } catch { /* ignore */ }
         }
       }
     }
   } catch { return null; }
   let title = custom || first;
-  if (!title) return null;
+  if (!title) {
+    if (msgs === 0) return null; // empty session: nothing to resume
+    title = '(' + path.basename(file, '.jsonl').slice(0, 8) + ')';
+  }
   if (title.length > 100) title = title.slice(0, 100) + '...';
   return { id: path.basename(file, '.jsonl'), title, msgs, mtime: stat.mtimeMs, file, dir: path.dirname(file) };
 }
