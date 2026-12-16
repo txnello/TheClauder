@@ -4,6 +4,19 @@ All notable changes to TheClauder are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.0.4] - 2026-12-16
+
+### Fixed
+- Copy and paste in the terminal work again. They are now handled explicitly by the app instead of relying on
+  default browser behavior: `Ctrl+V` (`Cmd+V` on macOS, also with Shift) pastes the text clipboard once; if the
+  clipboard holds no text (for example an image) the key goes to Claude Code, which reads the clipboard itself.
+- Right click in the terminal copies the selection when there is one, otherwise it pastes.
+- Source files restored to LF line endings (1.0.3 had accidentally committed CRLF in some renderer files).
+
+### Documentation
+- README: new section on Claude Code's fullscreen renderer (`/tui fullscreen`), which keeps the prompt anchored
+  at the bottom and lets you click to place the cursor, and its trade-offs.
+
 ## [1.0.3] - 2026-12-16
 
 ### Added

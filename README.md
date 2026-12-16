@@ -3,7 +3,7 @@
 <img width="1919" height="1031" alt="image" src="https://github.com/user-attachments/assets/f80a2c28-ab05-4fdb-a40c-071cdcccdafb" />
 
 
-**TheClauder 1.0.3** is a desktop companion for [Claude Code](https://docs.anthropic.com/en/docs/claude-code/overview)
+**TheClauder 1.0.4** is a desktop companion for [Claude Code](https://docs.anthropic.com/en/docs/claude-code/overview)
 that runs on **Windows, macOS and Linux**. It brings working-folder shortcuts, chat history, multiple terminal
 tabs and `CLAUDE.md` management together in one window.
 
@@ -123,8 +123,36 @@ The `settings.json` format is the same as the earlier Windows-only (PowerShell) 
   Right click on a tab for **Close**, **Close other tabs**, **Close tabs to the right** and **Close all tabs**.
 - `Shift+Enter` inserts a new line in the prompt.
 - `Ctrl+C` (`Cmd+C` on macOS) copies the selection when there is one, otherwise it is sent to Claude.
-- `Ctrl+V` / `Cmd+V` pastes. Right click in the terminal shows no menu; copy/paste on right click is handled by Claude Code.
+- `Ctrl+V` / `Cmd+V` pastes the text clipboard (if the clipboard holds an image, the key goes to Claude Code, which pastes it).
+- Right click in the terminal shows no menu: it copies the selection if there is one, otherwise it pastes.
 - If selecting text overwrites your clipboard, turn off "Copy on select" with `/config` in Claude Code.
+
+## Fullscreen mode (`/tui fullscreen`)
+
+By default Claude Code draws on the normal screen. In this mode, when the prompt shrinks (for example you write
+10 lines and then delete them) the input box moves up and leaves empty space below it, and clicking in the text
+does not move the cursor: only the arrow keys do. This comes from Claude Code's classic renderer, not from
+TheClauder.
+
+Claude Code has a fullscreen renderer (a research preview) that keeps the prompt anchored at the bottom and lets
+you click to place the cursor. To turn it on, type this in any chat:
+
+```
+/tui fullscreen
+```
+
+The setting is saved and Claude Code restarts. `/tui default` goes back to the classic renderer and `/tui` alone
+shows the active one. You can also start it for a single session with the environment variable
+`CLAUDE_CODE_NO_FLICKER=1`. Trade-offs to know about:
+
+- Text selection is handled by Claude Code, not by the terminal: hold `Shift` while dragging for the native
+  selection, or use `Ctrl+C` / right click to copy. `CLAUDE_CODE_DISABLE_MOUSE=1` turns the mouse handling off.
+- The conversation lives on the alternate screen, so the terminal's own scrollback does not hold it: use `Ctrl+O`
+  (transcript mode) to search or review it.
+- There is no "select all" in the prompt: `Ctrl+A` goes to the start of the line. To clear the input use `Ctrl+U`
+  (to the start of the line), `Ctrl+K` (to the end) or press `Esc` twice.
+
+See Claude Code's [fullscreen rendering documentation](https://code.claude.com/docs/en/fullscreen) for details.
 
 ## Troubleshooting
 
