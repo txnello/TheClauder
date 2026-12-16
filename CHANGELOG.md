@@ -4,6 +4,18 @@ All notable changes to TheClauder are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.0.3] - 2026-12-16
+
+### Added
+- Reorder the saved paths: the ▲ / ▼ buttons next to the "PATHS" label (or `Alt+Up` / `Alt+Down` on the
+  path list) move the selected path up or down. The order is saved in `settings.json`.
+- Right click on a terminal tab opens a menu: **Close**, **Close other tabs**, **Close tabs to the right**
+  and **Close all tabs**.
+
+### Changed
+- Closing a tab (x button, middle click or the new menu) no longer asks for confirmation. If Claude is still
+  running in that tab, its process is terminated immediately.
+
 ## [1.0.2] - 2026-12-03
 
 First release of the cross-platform edition: TheClauder is rebuilt on Electron and now runs on

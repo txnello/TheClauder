@@ -3,7 +3,7 @@
 <img width="1919" height="1031" alt="image" src="https://github.com/user-attachments/assets/f80a2c28-ab05-4fdb-a40c-071cdcccdafb" />
 
 
-**TheClauder 1.0.2** is a desktop companion for [Claude Code](https://docs.anthropic.com/en/docs/claude-code/overview)
+**TheClauder 1.0.3** is a desktop companion for [Claude Code](https://docs.anthropic.com/en/docs/claude-code/overview)
 that runs on **Windows, macOS and Linux**. It brings working-folder shortcuts, chat history, multiple terminal
 tabs and `CLAUDE.md` management together in one window.
 
@@ -14,9 +14,9 @@ Everything stays on your computer: no cloud, no database, no telemetry.
 
 ## Features
 
-- Save and switch between Claude Code working folders.
+- Save, switch between and reorder (▲ / ▼ or `Alt+↑` / `Alt+↓`) Claude Code working folders.
 - Browse, resume, rename and delete the chats found in Claude Code's local history.
-- Keep multiple Claude Code terminal sessions open in tabs.
+- Keep multiple Claude Code terminal sessions open in tabs, with a right-click menu to close one, the others, the tabs to the right or all of them.
 - Create, import and manage `CLAUDE.md` files: reusable library, import from another folder, block builder, and `/init`.
 - English or Italian, dark or light theme, selectable data folder.
 
@@ -119,9 +119,11 @@ The `settings.json` format is the same as the earlier Windows-only (PowerShell) 
 
 - Each tab runs only Claude Code. When Claude exits (for example you type `exit`) the tab shows "(ended)":
   close it with the x and open the chat again from the history.
+- The x (or a middle click) closes a tab immediately, without asking, and terminates Claude if it is still running.
+  Right click on a tab for **Close**, **Close other tabs**, **Close tabs to the right** and **Close all tabs**.
 - `Shift+Enter` inserts a new line in the prompt.
 - `Ctrl+C` (`Cmd+C` on macOS) copies the selection when there is one, otherwise it is sent to Claude.
-- `Ctrl+V` / `Cmd+V` pastes. Right click shows no menu; copy/paste on right click is handled by Claude Code.
+- `Ctrl+V` / `Cmd+V` pastes. Right click in the terminal shows no menu; copy/paste on right click is handled by Claude Code.
 - If selecting text overwrites your clipboard, turn off "Copy on select" with `/config` in Claude Code.
 
 ## Troubleshooting
