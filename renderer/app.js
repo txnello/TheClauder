@@ -152,10 +152,7 @@ function selectTab(tab) {
   }
 }
 
-async function closeTab(tab) {
-  if (tab.started && !tab.exited) {
-    if ((await showMsg(T('tab_running', tab.title), 'YesNo', 'Warning')) !== 'Yes') return;
-  }
+function closeTab(tab) {
   const idx = S.tabs.indexOf(tab);
   api.ptyKill(tab.uid);
   try { tab.term.dispose(); } catch { /* ignore */ }
