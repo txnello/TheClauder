@@ -163,6 +163,36 @@ function closeTab(tab) {
   selectTab(S.tabs.length ? S.tabs[Math.min(idx, S.tabs.length - 1)] : null);
 }
 
+// ---------- Tab context menu ----------
+function hideTabMenu() { const m = document.getElementById('tabMenu'); if (m) m.remove(); }
+
+function showTabMenu(tab, x, y) {
+  hideTabMenu();
+  const idx = S.tabs.indexOf(tab);
+  const closeMany = (list) => { for (const t of list) closeTab(t); };
+  const items = [
+    [T('ctx_close'), true, () => closeTab(tab)],
+    [T('ctx_close_others'), S.tabs.length > 1, () => closeMany(S.tabs.filter((t) => t !== tab))],
+    [T('ctx_close_right'), idx < S.tabs.length - 1, () => closeMany(S.tabs.slice(idx + 1))],
+    [T('ctx_close_all'), true, () => closeMany(S.tabs.slice())],
+  ];
+  const menu = h('div', { id: 'tabMenu', class: 'ctxmenu' });
+  for (const [label, enabled, fn] of items) {
+    menu.appendChild(h('div', {
+      class: 'ctxitem' + (enabled ? '' : ' disabled'), text: label,
+      onclick: () => { hideTabMenu(); if (enabled) fn(); },
+    }));
+  }
+  document.body.appendChild(menu);
+  const r = menu.getBoundingClientRect();
+  menu.style.left = Math.max(0, Math.min(x, window.innerWidth - r.width - 4)) + 'px';
+  menu.style.top = Math.max(0, Math.min(y, window.innerHeight - r.height - 4)) + 'px';
+}
+document.addEventListener('mousedown', (e) => { if (!e.target.closest || !e.target.closest('#tabMenu')) hideTabMenu(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideTabMenu(); });
+window.addEventListener('blur', hideTabMenu);
+window.addEventListener('resize', hideTabMenu);
+
 function createTab(title, workDir, args, key, raw) {
   const uid = `t${++tabSeq}`;
   const short = title.length > 28 ? title.slice(0, 28) + '...' : title;
@@ -187,6 +217,7 @@ function createTab(title, workDir, args, key, raw) {
 
   header.addEventListener('mousedown', (e) => { if (e.button === 1) { e.preventDefault(); closeTab(tab); } });
   header.addEventListener('click', () => selectTab(tab));
+  header.addEventListener('contextmenu', (e) => { e.preventDefault(); showTabMenu(tab, e.clientX, e.clientY); });
 
   // --- input / clipboard / keys ---
   term.onData((d) => { if (term.hasSelection()) term.clearSelection(); api.ptyWrite(uid, d); });

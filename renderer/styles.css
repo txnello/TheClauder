@@ -108,6 +108,14 @@ a:hover { text-decoration: underline; }
   font: inherit; font-size: 13px; cursor: pointer;
 }
 .tab .x:hover { opacity: .8; }
+.ctxmenu {
+  position: fixed; z-index: 200; min-width: 190px; padding: 4px; background: var(--card); color: var(--text);
+  border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.35); font-size: 12px;
+}
+.ctxitem { padding: 7px 12px; border-radius: 5px; cursor: pointer; white-space: nowrap; }
+.ctxitem:hover { background: var(--hover); }
+.ctxitem.disabled { opacity: .35; cursor: default; }
+.ctxitem.disabled:hover { background: transparent; }
 #termHost { position: relative; margin: 0 10px 10px 10px; min-height: 0; }
 #termEmpty {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center;
