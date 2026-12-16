@@ -241,6 +241,8 @@ function createTab(title, workDir, args, key, raw) {
     // Ctrl+V / Ctrl+Shift+V (Cmd+V on macOS): paste the text clipboard. With no text (e.g. an image) the key is
     // sent to Claude Code, which reads the system clipboard itself.
     if (ev.key.toLowerCase() === 'v' && (IS_MAC ? ev.metaKey : ev.ctrlKey) && !ev.altKey) {
+      // preventDefault: otherwise the browser also fires its own paste event and the text is pasted twice
+      ev.preventDefault();
       if (ev.type === 'keydown') pasteInto(tab, true);
       return false;
     }
