@@ -193,6 +193,16 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideTabMen
 window.addEventListener('blur', hideTabMenu);
 window.addEventListener('resize', hideTabMenu);
 
+// Pastes the text clipboard into a tab (bracketed paste when the app asked for it). If the clipboard holds no text,
+// optionally forwards Ctrl+V so Claude Code can paste an image by itself.
+async function pasteInto(tab, forwardEmpty) {
+  let text = '';
+  try { text = await api.clipboardRead(); } catch { /* ignore */ }
+  if (text) tab.term.paste(text);
+  else if (forwardEmpty) api.ptyWrite(tab.uid, '\x16');
+  tab.term.focus();
+}
+
 function createTab(title, workDir, args, key, raw) {
   const uid = `t${++tabSeq}`;
   const short = title.length > 28 ? title.slice(0, 28) + '...' : title;
@@ -228,6 +238,12 @@ function createTab(title, workDir, args, key, raw) {
       if (ev.type === 'keydown') api.ptyWrite(uid, '\x1b\r');
       return false;
     }
+    // Ctrl+V / Ctrl+Shift+V (Cmd+V on macOS): paste the text clipboard. With no text (e.g. an image) the key is
+    // sent to Claude Code, which reads the system clipboard itself.
+    if (ev.key.toLowerCase() === 'v' && (IS_MAC ? ev.metaKey : ev.ctrlKey) && !ev.altKey) {
+      if (ev.type === 'keydown') pasteInto(tab, true);
+      return false;
+    }
     // Ctrl+C (Cmd+C on macOS) with a selection: copy it instead of sending ^C. Ctrl+Shift+C always copies.
     if (ev.type === 'keydown' && ev.key.toLowerCase() === 'c' && term.hasSelection()) {
       const mod = IS_MAC ? ev.metaKey : ev.ctrlKey;
@@ -252,8 +268,12 @@ function createTab(title, workDir, args, key, raw) {
     return true;
   });
 
-  // Right click: no native menu (copy/paste on right click is handled by the app itself)
-  el.addEventListener('contextmenu', (ev) => { ev.preventDefault(); ev.stopPropagation(); }, true);
+  // Right click (no native menu): copy the selection if there is one, otherwise paste
+  el.addEventListener('contextmenu', (ev) => {
+    ev.preventDefault(); ev.stopPropagation();
+    if (term.hasSelection()) { api.clipboardWrite(term.getSelection()); term.clearSelection(); }
+    else pasteInto(tab, false);
+  }, true);
 
   // --- resize ---
   let timer = null;

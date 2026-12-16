@@ -309,6 +309,7 @@ ipcMain.on('pty:kill', (_e, id) => killPty(id));
 
 // ---------- Clipboard / external links ----------
 ipcMain.on('clipboard:write', (_e, text) => { try { clipboard.writeText(String(text)); } catch { /* ignore */ } });
+ipcMain.handle('clipboard:read', () => { try { return clipboard.readText(); } catch { return ''; } });
 ipcMain.on('app:openExternal', (_e, url) => { if (/^https:\/\//i.test(url)) shell.openExternal(url); });
 
 // ---------- CLAUDE.md manager ----------

@@ -26,6 +26,7 @@ contextBridge.exposeInMainWorld('api', {
   onPtyExit: (cb) => ipcRenderer.on('pty:exit', (_e, id, code) => cb(id, code)),
 
   clipboardWrite: (t) => ipcRenderer.send('clipboard:write', t),
+  clipboardRead: () => ipcRenderer.invoke('clipboard:read'),
   openExternal: (u) => ipcRenderer.send('app:openExternal', u),
   onRequestClose: (cb) => ipcRenderer.on('app:request-close', () => cb()),
   confirmClose: () => ipcRenderer.send('app:confirmClose'),
