@@ -176,7 +176,7 @@ function makeList(el, opts = {}) {
     L.select(selectIndex);
   };
   el.addEventListener('keydown', (e) => {
-    if (!L.items.length) return;
+    if (!L.items.length || e.altKey) return;
     let i = L.index;
     if (e.key === 'ArrowDown') i = Math.min(L.items.length - 1, i + 1);
     else if (e.key === 'ArrowUp') i = Math.max(0, i < 0 ? 0 : i - 1);

@@ -59,6 +59,9 @@ a:hover { text-decoration: underline; }
 #splitter { cursor: col-resize; }
 .section-label { font-size: 11px; font-weight: 600; color: var(--sub); margin: 0 0 8px 4px; }
 .section-label.nomargin { margin: 0; }
+.paths-head { display: flex; align-items: center; justify-content: space-between; margin: 0 0 8px 4px; }
+.move-btns { display: flex; gap: 4px; }
+.move-btns .btn.small { padding: 2px 9px; font-size: 10px; line-height: 1.4; }
 .chats-head { margin: 18px 0 8px 4px; min-width: 0; }
 .chats-title { font-size: 14px; font-weight: 600; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 

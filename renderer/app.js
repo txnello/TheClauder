@@ -57,6 +57,9 @@ function updateButtons() {
   const p = !!pathList.selected();
   const c = !!chatList.selected();
   for (const b of ['btnEdit', 'btnDel', 'btnNew', 'btnRefresh', 'btnMd']) $(b).disabled = !p;
+  const pi = p ? S.paths.findIndex((x) => x.Path === pathList.selected().Path) : -1;
+  $('btnUp').disabled = pi <= 0;
+  $('btnDown').disabled = pi < 0 || pi >= S.paths.length - 1;
   for (const b of ['btnResume', 'btnRename', 'btnDelChat']) $(b).disabled = !c;
 }
 
@@ -102,6 +105,7 @@ function updateLanguage(reloadChats = true) {
   $('btnDelChat').textContent = T('delete'); $('btnRefresh').textContent = T('refresh');
   $('btnLang').textContent = S.lang.toUpperCase();
   $('btnLang').title = T('tip_lang');
+  $('btnUp').title = T('tip_move_up'); $('btnDown').title = T('tip_move_down');
   $('btnData').textContent = T('btn_data');
   $('btnData').title = T('tip_data', S.dataDir);
   $('btnTheme').title = S.theme === 'dark' ? T('tip_theme_light') : T('tip_theme_dark');
@@ -321,6 +325,28 @@ $('btnDel').addEventListener('click', async () => {
     await saveSettings();
     await updatePathList('');
   }
+});
+
+// Reorder the selected path (dir = -1 up, +1 down); the order is saved in settings
+async function movePath(dir) {
+  const sel = pathList.selected();
+  if (!sel) return;
+  const i = S.paths.findIndex((p) => p.Path === sel.Path);
+  const j = i + dir;
+  if (i < 0 || j < 0 || j >= S.paths.length) return;
+  const arr = S.paths.slice();
+  [arr[i], arr[j]] = [arr[j], arr[i]];
+  S.paths = arr;
+  await saveSettings();
+  await updatePathList(sel.Path);
+  pathList.el.focus();
+}
+$('btnUp').addEventListener('click', () => movePath(-1));
+$('btnDown').addEventListener('click', () => movePath(1));
+pathList.el.addEventListener('keydown', (e) => {
+  if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+  e.preventDefault();
+  movePath(e.key === 'ArrowUp' ? -1 : 1);
 });
 
 $('btnMd').addEventListener('click', async () => {
